@@ -109,7 +109,7 @@ export function getBundleConfig(
 
   const side = bundle[buildTarget];
   const isClient = buildTarget === "client";
-  const outDir = isClient ? "client/dist" : "server/dist";
+  const outDir = isClient ? "dist/client" : "dist/server";
   const format = isClient ? "es" : "cjs";
   const jsTarget = isClient ? "esnext" : "node16";
   const base = isClient ? "client/src/" : "server/src/";
