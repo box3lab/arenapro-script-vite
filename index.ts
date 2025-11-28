@@ -30,7 +30,7 @@ function logError(target: string, fileName: string, code: number, msg: string) {
 /**
  * 上传脚本到神岛Arena编辑器配置信息
  */
-export function ArenaProScriptPlugin(options: UploadBundleOptions): Plugin {
+export function arenaProScript(options: UploadBundleOptions): Plugin {
   const { outDir, target, ua, auth, mapId, name } = options;
 
   return {
