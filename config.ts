@@ -49,7 +49,7 @@ export interface Dao3Config {
     /**
      * 配置版本，Webpack版本为1，Vite版本为2
      */
-    version: 2;
+    version: number;
     /**
      * 所有可打包的脚本 bundle 信息，key 和 VITE_CURRENT_FILE 对应
      */
