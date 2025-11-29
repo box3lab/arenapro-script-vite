@@ -1,6 +1,6 @@
 {
   "name": "vite-plugin-arenapro-script",
-  "version": "0.1.6",
+  "version": "0.1.7",
   "description": "Vite 插件：构建后自动上传 ArenaPro 脚本到神岛 Arena 编辑器中",
   "main": "dist/index.js",
   "module": "dist/index.js",

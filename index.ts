@@ -42,23 +42,23 @@ export function arenaProScript(options: UploadBundleOptions): Plugin {
         return;
       }
 
-      const expectedFileName = `${name}.${target}.js`;
       const files = fs
         .readdirSync(resolvedOutDir)
-        .filter((f) => f === expectedFileName);
+        .filter((f) => /\.(?:js|cjs|mjs)$/.test(f));
       for (const file of files) {
         const filePath = path.join(resolvedOutDir, file);
         const content = fs.readFileSync(filePath);
+        const uploadFileName = file.replace(/\.(?:js|cjs|mjs)$/, ".js");
 
         const scriptType = target === "server" ? "0" : "1";
         const formData = new FormData();
         if (mapId) {
           formData.append("mapId", mapId.toString());
         }
-        formData.append("name", file);
+        formData.append("name", uploadFileName);
         formData.append("type", scriptType);
         formData.append("file", content, {
-          filename: file,
+          filename: uploadFileName,
           contentType: "application/javascript",
         });
         const res = await axios.post(
@@ -72,16 +72,16 @@ export function arenaProScript(options: UploadBundleOptions): Plugin {
               "user-agent": ua,
             },
             params: {
-              file,
+              file: uploadFileName,
               target,
             },
           }
         );
         const data = res.data ?? {};
         if (!res || res.status !== 200 || data.code !== 200) {
-          logError(target ?? "", expectedFileName, data.code, data.msg);
+          logError(target ?? "", file, data.code, data.msg);
         } else {
-          logSuccess(target ?? "", expectedFileName, data.code, data.msg);
+          logSuccess(target ?? "", file, data.code, data.msg);
         }
       }
     },
