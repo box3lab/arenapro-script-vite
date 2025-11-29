@@ -113,7 +113,7 @@ export function getBundleConfig(
   const format = isClient ? "es" : "cjs";
   const jsTarget = isClient ? "esnext" : "node16";
   const base = isClient ? "client/src/" : "server/src/";
-  const map = bundle.map ?? proj.map;
+  const map = bundle.map?.enable ? bundle.map : proj.map;
 
   return {
     buildTarget,

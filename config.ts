@@ -23,7 +23,22 @@ export interface BundleConfig {
   /**
    * 可选，覆盖全局 ArenaPro.map 的地图信息
    */
-  map?: { id: string; playHash: string };
+  map?: {
+    /**
+     * 地图ID，必须为扩展地图
+     */
+    id: string;
+    /**
+     * 可选，游玩哈希
+     */
+    playHash?: string;
+    /**
+     * 是否启用当前地图配置？
+     * true：构建时将读取本捆绑包中的地图配置
+     * false：构建时将读取全局地图配置
+     */
+    enable: boolean;
+  };
 }
 
 /**
@@ -32,9 +47,9 @@ export interface BundleConfig {
 export interface Dao3Config {
   ArenaPro: {
     /**
-     * 配置版本
+     * 配置版本，Webpack版本为1，Vite版本为2
      */
-    version: number;
+    version: 2;
     /**
      * 所有可打包的脚本 bundle 信息，key 和 VITE_CURRENT_FILE 对应
      */
@@ -42,7 +57,16 @@ export interface Dao3Config {
     /**
      * 默认地图信息，如果 bundle 自己没有 map 就用这里
      */
-    map: { id: string; playHash: string };
+    map: {
+      /**
+       * 地图ID，必须为扩展地图
+       */
+      id: string;
+      /**
+       * 可选，游玩哈希
+       */
+      playHash?: string;
+    };
   };
 }
 
