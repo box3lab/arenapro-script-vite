@@ -1,14 +1,14 @@
-import type { Plugin } from 'vite';
-import axios from 'axios';
-import fs from 'fs';
-import path from 'path';
-import FormData from 'form-data';
-import chalk from 'chalk';
+import type { Plugin } from "vite";
+import axios from "axios";
+import fs from "fs";
+import path from "path";
+import FormData from "form-data";
+import chalk from "chalk";
 import {
   DAO3_API_BASE,
   type ISyncResourcesOptions,
   type IUploadBundleOptions,
-} from './config';
+} from "./config";
 import {
   getDtsResources,
   getGroupProject,
@@ -16,8 +16,8 @@ import {
   getProductResources,
   getResourceTree,
   transformDao3Resources,
-} from './getResources';
-export type { IDao3Config } from './config';
+} from "./getResources";
+export type { IDao3Config } from "./config";
 
 /**
  * 将构建产物脚本上传到神岛 Arena 编辑器
@@ -26,8 +26,8 @@ export function ArenaUpdateScript(options: IUploadBundleOptions): Plugin {
   const { outDir, target, ua, auth, mapId } = options;
 
   return {
-    name: 'arenapro-update-script',
-    apply: 'build',
+    name: "arenapro-update-script",
+    apply: "build",
     async closeBundle() {
       if (!fs.existsSync(outDir)) {
         return;
@@ -39,18 +39,18 @@ export function ArenaUpdateScript(options: IUploadBundleOptions): Plugin {
       for (const file of files) {
         const filePath = path.join(outDir, file);
         const content = fs.readFileSync(filePath);
-        const uploadFileName = file.replace(/\.(?:js|cjs|mjs)$/, '.js');
+        const uploadFileName = file.replace(/\.(?:js|cjs|mjs)$/, ".js");
 
-        const scriptType = target === 'server' ? '0' : '1';
+        const scriptType = target === "server" ? "0" : "1";
         const formData = new FormData();
         if (mapId) {
-          formData.append('mapId', mapId.toString());
+          formData.append("mapId", mapId.toString());
         }
-        formData.append('name', uploadFileName);
-        formData.append('type', scriptType);
-        formData.append('file', content, {
+        formData.append("name", uploadFileName);
+        formData.append("type", scriptType);
+        formData.append("file", content, {
           filename: uploadFileName,
-          contentType: 'application/javascript',
+          contentType: "application/javascript",
         });
         const res = await axios.post(
           `${DAO3_API_BASE}/open/script/save-or-update`,
@@ -59,8 +59,8 @@ export function ArenaUpdateScript(options: IUploadBundleOptions): Plugin {
             headers: {
               ...formData.getHeaders(),
               Authorization: auth,
-              'X-Dao-Ua': ua,
-              'user-agent': ua,
+              "X-Dao-Ua": ua,
+              "user-agent": ua,
             },
             params: {
               file: uploadFileName,
@@ -92,19 +92,19 @@ export function ArenaUpdateScript(options: IUploadBundleOptions): Plugin {
  */
 export function ArenaSyncResourcesAll(options: ISyncResourcesOptions): Plugin {
   const {
-    typesDir = 'types',
-    serverDir = 'server',
-    clientDir = 'client',
+    typesDir = "types",
+    serverDir = "server",
+    clientDir = "client",
     dir,
     mapId,
     ua,
     auth,
-    uiIndexPrefix = '',
+    uiIndexPrefix = "",
   } = options;
 
   return {
-    name: 'arenapro-sync-resources-all',
-    apply: 'build',
+    name: "arenapro-sync-resources-all",
+    apply: "build",
     async buildStart() {
       const label = chalk.bgGreen(`同步神岛地图资源「${mapId}」资源总耗时`);
       console.time(label);
@@ -114,12 +114,12 @@ export function ArenaSyncResourcesAll(options: ISyncResourcesOptions): Plugin {
         const productMapList = await getProductResources(mapId, ua, auth);
         const response = await getGroupProject(mapId, ua, auth);
         if (response) {
-          const audioAsset = await getResourceTree(response, 'audioAssets');
+          const audioAsset = await getResourceTree(response, "audioAssets");
           const pictureAssets = await getResourceTree(
             response,
-            'pictureAssets'
+            "pictureAssets"
           );
-          const uiTree = await getResourceTree(response, 'uiTree');
+          const uiTree = await getResourceTree(response, "uiTree");
           transformDao3Resources(
             {
               audioAsset,
@@ -141,6 +141,7 @@ export function ArenaSyncResourcesAll(options: ISyncResourcesOptions): Plugin {
         );
       }
       console.timeEnd(label);
+      process.exit();
     },
   };
 }
