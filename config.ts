@@ -1,5 +1,5 @@
-export const DAO3_API_BASE = 'https://code-api-pc.dao3.fun/';
-export const STATIC_URL = 'https://static.dao3.fun/block/';
+export const DAO3_API_BASE = "https://code-api-pc.dao3.fun/";
+export const STATIC_URL = "https://static.dao3.fun/block/";
 
 export interface IDao3Response<T = unknown> {
   code: number;
@@ -30,24 +30,11 @@ export interface IBundleConfig {
    */
   server: IBundleSide;
   /**
-   * 可选，覆盖全局 ArenaPro.map 的地图信息
+   * 是否启用当前 bundle 配置
+   * - true：在需要时可参与构建
+   * - false：不参与构建（即使在单入口场景下也不会被使用）
    */
-  map?: {
-    /**
-     * 地图ID，必须为扩展地图
-     */
-    id: string;
-    /**
-     * 可选，游玩哈希
-     */
-    playHash?: string;
-    /**
-     * 是否启用当前地图配置？
-     * true：构建时将读取本捆绑包中的地图配置
-     * false：构建时将读取全局地图配置
-     */
-    enable: boolean;
-  };
+  enable: boolean;
 }
 
 /**
