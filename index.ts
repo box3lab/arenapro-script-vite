@@ -1,75 +1,66 @@
-import type { Plugin } from "vite";
-import axios from "axios";
-import fs from "fs";
-import path from "path";
-import FormData from "form-data";
-import chalk from "chalk";
-import type { Dao3Config, UploadBundleOptions } from "./config";
-
-function logSuccess(
-  target: string,
-  fileName: string,
-  code: number,
-  msg: string
-) {
-  console.log(
-    chalk.green(
-      `[${target}] 同步Arena脚本「${fileName}」成功：${code}，信息：${msg}`
-    )
-  );
-}
-
-function logError(target: string, fileName: string, code: number, msg: string) {
-  console.log(
-    chalk.red(
-      `[${target}] 同步Arena脚本「${fileName}」错误：${code}，原因：${msg}`
-    )
-  );
-}
+import type { Plugin } from 'vite';
+import axios from 'axios';
+import fs from 'fs';
+import path from 'path';
+import FormData from 'form-data';
+import chalk from 'chalk';
+import {
+  DAO3_API_BASE,
+  type ISyncResourcesOptions,
+  type IUploadBundleOptions,
+} from './config';
+import {
+  getDtsResources,
+  getGroupProject,
+  getModelResources,
+  getProductResources,
+  getResourceTree,
+  transformDao3Resources,
+} from './getResources';
+export type { IDao3Config } from './config';
 
 /**
- * 上传脚本到神岛Arena编辑器配置信息
+ * 将构建产物脚本上传到神岛 Arena 编辑器
  */
-export function arenaProScript(options: UploadBundleOptions): Plugin {
-  const { outDir, target, ua, auth, mapId, name } = options;
+export function ArenaUpdateScript(options: IUploadBundleOptions): Plugin {
+  const { outDir, target, ua, auth, mapId } = options;
 
   return {
-    name: "arenapro-script-vite",
-    apply: "build",
+    name: 'arenapro-update-script',
+    apply: 'build',
     async closeBundle() {
-      const resolvedOutDir = outDir;
-      if (!fs.existsSync(resolvedOutDir)) {
+      if (!fs.existsSync(outDir)) {
         return;
       }
 
       const files = fs
-        .readdirSync(resolvedOutDir)
+        .readdirSync(outDir)
         .filter((f) => /\.(?:js|cjs|mjs)$/.test(f));
       for (const file of files) {
-        const filePath = path.join(resolvedOutDir, file);
+        const filePath = path.join(outDir, file);
         const content = fs.readFileSync(filePath);
-        const uploadFileName = file.replace(/\.(?:js|cjs|mjs)$/, ".js");
+        const uploadFileName = file.replace(/\.(?:js|cjs|mjs)$/, '.js');
 
-        const scriptType = target === "server" ? "0" : "1";
+        const scriptType = target === 'server' ? '0' : '1';
         const formData = new FormData();
         if (mapId) {
-          formData.append("mapId", mapId.toString());
+          formData.append('mapId', mapId.toString());
         }
-        formData.append("name", uploadFileName);
-        formData.append("type", scriptType);
-        formData.append("file", content, {
+        formData.append('name', uploadFileName);
+        formData.append('type', scriptType);
+        formData.append('file', content, {
           filename: uploadFileName,
-          contentType: "application/javascript",
+          contentType: 'application/javascript',
         });
         const res = await axios.post(
-          "https://code-api-pc.dao3.fun/open/script/save-or-update",
+          `${DAO3_API_BASE}/open/script/save-or-update`,
           formData,
           {
             headers: {
               ...formData.getHeaders(),
               Authorization: auth,
-              "X-Dao-Ua": ua,
-              "user-agent": ua,
+              'X-Dao-Ua': ua,
+              'user-agent': ua,
             },
             params: {
               file: uploadFileName,
@@ -79,9 +70,17 @@ export function arenaProScript(options: UploadBundleOptions): Plugin {
         );
         const data = res.data ?? {};
         if (!res || res.status !== 200 || data.code !== 200) {
-          logError(target ?? "", file, data.code, data.msg);
+          console.log(
+            chalk.red(
+              `[${target}] 同步Arena脚本「${file}」错误：${data.code}，原因：${data.msg}`
+            )
+          );
         } else {
-          logSuccess(target ?? "", file, data.code, data.msg);
+          console.log(
+            chalk.green(
+              `[${target}] 同步Arena脚本「${file}」成功：${data.code}，信息：${data.msg}`
+            )
+          );
         }
       }
     },
@@ -89,42 +88,59 @@ export function arenaProScript(options: UploadBundleOptions): Plugin {
 }
 
 /**
- * 获取ArenaPro配置信息
+ * 从 Arena 资源到本地工程
  */
-export function getBundleConfig(
-  dao3cfg: Dao3Config,
-  env: Record<string, string>
-) {
-  const buildTarget = env.VITE_BUILD_TARGET as "client" | "server";
-  const name = env.VITE_CURRENT_FILE || "bundle";
-  const shouldUpload = env.VITE_UPDATE_FILE === "true";
-
-  const proj = dao3cfg.ArenaPro;
-  const { bundles } = proj;
-
-  const bundle = bundles[name];
-  if (!bundle) {
-    throw new Error(`未在 bundles 中找到配置: ${name}`);
-  }
-
-  const side = bundle[buildTarget];
-  const isClient = buildTarget === "client";
-  const outDir = isClient ? "dist/client" : "dist/server";
-  const format = isClient ? "es" : "cjs";
-  const jsTarget = isClient ? "esnext" : "node16";
-  const base = isClient ? "client/src/" : "server/src/";
-  const map = bundle.map?.enable ? bundle.map : proj.map;
+export function ArenaSyncResourcesAll(options: ISyncResourcesOptions): Plugin {
+  const {
+    typesDir = 'types',
+    serverDir = 'server',
+    clientDir = 'client',
+    dir,
+    mapId,
+    ua,
+    auth,
+    uiIndexPrefix = '',
+  } = options;
 
   return {
-    buildTarget,
-    name,
-    shouldUpload,
-    mapId: Number(map.id),
-    ua: env.VITE_DAO3_UA,
-    auth: env.VITE_DAO3_AUTH,
-    entry: path.resolve(base, side.entry),
-    outDir,
-    format,
-    jsTarget,
+    name: 'arenapro-sync-resources-all',
+    apply: 'build',
+    async buildStart() {
+      const label = chalk.bgGreen(`同步神岛地图资源「${mapId}」资源总耗时`);
+      console.time(label);
+      await getDtsResources(serverDir, clientDir, typesDir, dir);
+      if (mapId && auth && ua) {
+        const modelAssets = await getModelResources(mapId, ua, auth);
+        const productMapList = await getProductResources(mapId, ua, auth);
+        const response = await getGroupProject(mapId, ua, auth);
+        if (response) {
+          const audioAsset = await getResourceTree(response, 'audioAssets');
+          const pictureAssets = await getResourceTree(
+            response,
+            'pictureAssets'
+          );
+          const uiTree = await getResourceTree(response, 'uiTree');
+          transformDao3Resources(
+            {
+              audioAsset,
+              pictureAssets,
+              modelAssets,
+              uiTree,
+              productMapList,
+            },
+            mapId,
+            uiIndexPrefix,
+            dir
+          );
+        }
+      } else {
+        console.log(
+          chalk.red(
+            `同步地图资源前（图片/UI/模型/音频/商品），需要填写神岛Token及UA以及地图ID`
+          )
+        );
+      }
+      console.timeEnd(label);
+    },
   };
 }
