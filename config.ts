@@ -1,4 +1,5 @@
 export const DAO3_API_BASE = "https://code-api-pc.dao3.fun/";
+export const DAO3_BASE = "https://dao3.fun/";
 export const STATIC_URL = "https://static.dao3.fun/block/";
 
 export interface IDao3Response<T = unknown> {
@@ -130,4 +131,14 @@ export interface ISyncResourcesOptions {
    * 按前缀过滤 UI 节点，留空表示不过滤
    */
   uiIndexPrefix?: string;
+}
+
+/**
+ * 授权神岛账户信息与工程链接时需要的参数
+ */
+export interface IAuthOptions {
+  /**
+   * 账户信息自动写入的环境变量文件（相对路径），默认值为 ".env"
+   */
+  fileName?: string;
 }

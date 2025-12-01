@@ -6,6 +6,7 @@ import FormData from "form-data";
 import chalk from "chalk";
 import {
   DAO3_API_BASE,
+  IAuthOptions,
   type ISyncResourcesOptions,
   type IUploadBundleOptions,
 } from "./config";
@@ -17,6 +18,8 @@ import {
   getResourceTree,
   transformDao3Resources,
 } from "./getResources";
+import { createServer } from "./auth";
+
 export type { IDao3Config } from "./config";
 
 /**
@@ -142,6 +145,20 @@ export function ArenaSyncResourcesAll(options: ISyncResourcesOptions): Plugin {
       }
       console.timeEnd(label);
       process.exit();
+    },
+  };
+}
+
+/**
+ * 授权神岛账户信息到本地工程
+ */
+export function ArenaAuth(options: IAuthOptions): Plugin {
+  const { fileName = ".env" } = options;
+  return {
+    name: "arenapro-auth",
+    apply: "build",
+    async buildStart() {
+      await createServer(fileName);
     },
   };
 }
