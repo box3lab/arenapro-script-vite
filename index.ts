@@ -6,6 +6,7 @@ import FormData from "form-data";
 import chalk from "chalk";
 import { DAO3_API_BASE, type IUploadBundleOptions } from "./config";
 
+import { loadGlobalConfig } from "./env";
 export type { IDao3Config } from "./config";
 
 /**
@@ -14,8 +15,18 @@ export type { IDao3Config } from "./config";
 export function ArenaUpdateScript(options: IUploadBundleOptions): Plugin {
   const { outDir, target, env } = options;
   const mapId = Number(env.VITE_DAO3_MAP_ID);
-  const ua = env.VITE_DAO3_UA;
-  const auth = env.VITE_DAO3_AUTH;
+
+  let ua: string;
+  let auth: string;
+
+  if (env.VITE_DAO3_UA && env.VITE_DAO3_AUTH) {
+    ua = env.VITE_DAO3_UA;
+    auth = env.VITE_DAO3_AUTH;
+  } else {
+    const config = loadGlobalConfig();
+    ua = config.userAgent ?? "";
+    auth = config.authToken ?? "";
+  }
   return {
     name: "arenapro-update-script",
     apply: "build",
