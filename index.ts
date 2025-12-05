@@ -34,7 +34,6 @@ export function ArenaUpdateScript(options: IUploadBundleOptions): Plugin {
       if (!fs.existsSync(outDir)) {
         return;
       }
-
       const files = fs
         .readdirSync(outDir)
         .filter((f) => /\.(?:js|cjs|mjs)$/.test(f));
@@ -43,10 +42,15 @@ export function ArenaUpdateScript(options: IUploadBundleOptions): Plugin {
         const content = fs.readFileSync(filePath);
         let uploadFileName = file.replace(/\.(?:js|cjs|mjs)$/, ".js");
 
+        if (env.VITE_VERSION) {
+          uploadFileName = uploadFileName.replace(
+            /\.js$/,
+            "." + env.VITE_VERSION + ".js"
+          );
+        }
         if (env.VITE_CI) {
           uploadFileName = uploadFileName.replace(/\.js$/, ".ci.js");
         }
-
         const scriptType = target === "server" ? "0" : "1";
         const formData = new FormData();
         if (mapId) {
