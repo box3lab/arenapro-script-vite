@@ -82,13 +82,13 @@ export function ArenaUpdateScript(options: IUploadBundleOptions): Plugin {
         if (!res || res.status !== 200 || data.code !== 200) {
           console.log(
             chalk.red(
-              `[${target}] 同步Arena脚本「${file}」错误：${data.code}，原因：${data.msg}`
+              `[${target}] 同步Arena脚本「${uploadFileName}」错误：${data.code}，原因：${data.msg}`
             )
           );
         } else {
           console.log(
             chalk.green(
-              `[${target}] 同步Arena脚本「${file}」成功：${data.code}，信息：${data.msg}`
+              `[${target}] 同步Arena脚本「${uploadFileName}」成功：${data.code}，信息：${data.msg}`
             )
           );
         }
