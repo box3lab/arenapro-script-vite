@@ -41,7 +41,11 @@ export function ArenaUpdateScript(options: IUploadBundleOptions): Plugin {
       for (const file of files) {
         const filePath = path.join(outDir, file);
         const content = fs.readFileSync(filePath);
-        const uploadFileName = file.replace(/\.(?:js|cjs|mjs)$/, ".js");
+        let uploadFileName = file.replace(/\.(?:js|cjs|mjs)$/, ".js");
+
+        if (env.VITE_CI) {
+          uploadFileName = uploadFileName.replace(/\.js$/, ".ci.js");
+        }
 
         const scriptType = target === "server" ? "0" : "1";
         const formData = new FormData();
